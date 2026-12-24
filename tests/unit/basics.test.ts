@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import { openSeasons, seasonLabel } from '../../src/domain/catalog.ts';
 import { formatMoney, parseDollars } from '../../src/domain/money.ts';
+import { auditCsv } from '../../src/lib/csv.ts';
 import { problemWithName, publicCount, publicTotal } from '../../src/domain/privacy.ts';
 import { sha256Hex } from '../../src/domain/sha256.ts';
 
@@ -74,4 +75,22 @@ test('a withheld count can’t be found by subtracting from the total', () => {
     const views = [1, 2, 3, 4].map((hidden) => JSON.stringify(publicTotal([...others, hidden])));
     assert.equal(new Set(views).size, 1);
   }
+});
+
+test('the audit log opens safely in a spreadsheet', () => {
+  const record = {
+    seq: 1,
+    at: '2026-12-24T15:00:00.000Z',
+    actorRole: 'organization',
+    actorName: '-SUM(A1:A9)',
+    action: 'request.submitted',
+    subject: 'req_1',
+    detail: 'Asked for "all" the spots, please.',
+    prevHash: '0',
+    hash: 'f',
+  } as const;
+  const [header, row] = auditCsv([record]).split('\r\n');
+  assert.equal(header, 'seq,at,actorRole,actorName,action,subject,detail,prevHash,hash');
+  assert.match(row!, /"'-SUM\(A1:A9\)"/, 'a name that looks like a formula stays text');
+  assert.match(row!, /"Asked for ""all"" the spots, please\."/);
 });

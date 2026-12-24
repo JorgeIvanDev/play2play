@@ -161,6 +161,38 @@ test('starting over puts the demo back', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Counts to check' })).toBeVisible();
 });
 
+test('the tagline fits inside the field at every size', async ({ page }) => {
+  for (const width of [320, 390, 768, 859, 860, 1024, 1280, 1680]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    const spill = await page.evaluate(() => {
+      const field = document.querySelector('.pitch')!.getBoundingClientRect();
+      const circle = document.querySelector('.pitch-line button')!.getBoundingClientRect();
+      const wide = window.innerWidth >= 860;
+      return ['.pitch-ours', '.pitch-theirs'].map((name) => {
+        const range = document.createRange();
+        range.selectNodeContents(document.querySelector(name)!);
+        const text = range.getBoundingClientRect();
+        const isOurs = name === '.pitch-ours';
+        // Sideways on a big screen: stay clear of the center circle. Stacked on a phone: above or below it.
+        const clear = wide
+          ? isOurs
+            ? circle.left - text.right
+            : text.left - circle.right
+          : isOurs
+            ? circle.top - text.bottom
+            : text.top - circle.bottom;
+        return { name, right: Math.round(field.right - 18 - text.right), clear: Math.round(clear) };
+      });
+    });
+    for (const part of spill) {
+      expect(part.right, `${width}px: ${JSON.stringify(spill)}`).toBeGreaterThanOrEqual(0);
+      expect(part.clear, `${width}px: ${JSON.stringify(spill)}`).toBeGreaterThanOrEqual(0);
+    }
+  }
+});
+
 test('the landing page tells the story when you press play', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');

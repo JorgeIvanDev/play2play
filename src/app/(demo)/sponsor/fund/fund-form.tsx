@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Chips, FormError, SelectField, TextField, useProblemFocus } from '@/components/fields';
 import { useAct } from '@/components/shell';
 import { SPORTS, STATES, seasonLabel, type SportId, type StateCode } from '@/domain/catalog';
@@ -31,6 +31,12 @@ export function FundForm() {
   const [place, setPlace] = useState<StateCode | 'any'>('any');
   const [amount, setAmount] = useState('5000');
   const [done, setDone] = useState<Gift | null>(null);
+  const doneHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (!done) return;
+    window.scrollTo({ top: 0 });
+    doneHeading.current?.focus({ preventScroll: true });
+  }, [done]);
 
   const amountCents = parseDollars(amount);
   const command: Command = {
@@ -43,15 +49,12 @@ export function FundForm() {
   const actor = asSponsor(sponsor);
 
   // Runs the real rules on a copy, so the preview is exactly what will happen.
-  const preview = useMemo(() => {
-    const result = execute(data, command, {
-      now: DEMO_OPENS_AT,
-      actor,
-      newId: (prefix) => `${prefix}_preview`,
-    });
-    return result.ok ? describeGift(data, result.state, command.amountCents) : null;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, sponsor.id, sport, place, amount]);
+  const trial = execute(data, command, {
+    now: DEMO_OPENS_AT,
+    actor,
+    newId: (prefix) => `${prefix}_preview`,
+  });
+  const preview = trial.ok ? describeGift(data, trial.state, command.amountCents) : null;
 
   const isGambling = sponsor.category === 'gambling';
   const needs = openNeeds(data);
@@ -62,7 +65,9 @@ export function FundForm() {
     return (
       <div className="form">
         <div className="title">
-          <h1>{formatMoney(done.amountCents)} committed</h1>
+          <h1 ref={doneHeading} tabIndex={-1}>
+            {formatMoney(done.amountCents)} committed
+          </h1>
           <p>Simulated. No money moved.</p>
         </div>
         <GiftResult gift={done} />
@@ -104,11 +109,10 @@ export function FundForm() {
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
-        const result = act(command, actor);
-        if (!result.ok) return setProblem(result.problem);
+        const outcome = act(command, actor);
+        if (!outcome.ok) return setProblem(outcome.problem);
         setProblem(null);
-        setDone(describeGift(data, result.state, command.amountCents));
-        window.scrollTo({ top: 0 });
+        setDone(describeGift(data, outcome.state, command.amountCents));
       }}
     >
       <div className="title">

@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Chips } from '@/components/fields';
 import { LookingAs } from '@/components/shell';
 import { widgetSummary } from '@/domain/impact';
@@ -39,10 +39,7 @@ export function WidgetBuilder() {
   // The pre-built page doesn't know its own address yet.
   const origin = isLive ? window.location.origin : 'https://play2play.example';
   const summary = widgetSummary(state, sponsor.key)!;
-  const html = useMemo(
-    () => renderWidget(summary, style, { origin, script: false }),
-    [summary, style, origin],
-  );
+  const html = renderWidget(summary, style, { origin, script: false });
   const snippet = {
     script: scriptSnippet(origin, sponsor.key, style),
     iframe: iframeSnippet(origin, sponsor.key, style),

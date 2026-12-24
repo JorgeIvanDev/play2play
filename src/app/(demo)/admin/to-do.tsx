@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useAct } from '@/components/shell';
 import {
   COVERS,
@@ -92,6 +92,11 @@ function Decision({
   const act = useAct();
   const [isDeclining, setIsDeclining] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
+  // The button that was pressed is gone by now, so keyboard and screen reader users need a new spot.
+  const question = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (isDeclining) question.current?.focus();
+  }, [isDeclining]);
   const send = (command: Command) => {
     const result = act(command, actor);
     setProblem(result.ok ? null : result.problem);
@@ -106,7 +111,9 @@ function Decision({
       )}
       {isDeclining && toNo ? (
         <div className="reasons" role="group" aria-label={noAsks}>
-          <p>{noAsks}</p>
+          <p ref={question} tabIndex={-1}>
+            {noAsks}
+          </p>
           {reasons!.map(([reason, text]) => (
             <button key={reason} type="button" onClick={() => send(toNo(reason))}>
               {text}

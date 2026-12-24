@@ -39,7 +39,7 @@ export function RegisterForm() {
             city,
             state: state as StateCode,
             coachesChecked,
-            acceptsGamblingMoney: (gambling[0] && gambling[0] === 'yes') as boolean,
+            acceptsGamblingMoney: (gambling[0] ? gambling[0] === 'yes' : undefined) as boolean,
           },
           NEW_CLUB,
           '/club',
