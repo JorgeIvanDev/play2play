@@ -57,7 +57,7 @@ If the app had a bug, or someone wrote SQL by hand, these still hold:
 
 Nobody writes to a table directly, not even the server's own key. `apply_changes()` is the only way in, and only the server may call it.
 
-The tests replay the whole demo, plus several hundred random commands, through a real Postgres. They then compare every row and every public number with what the app computed.
+The tests replay the whole demo, plus more than 200 random commands, through a real Postgres. They then compare every row and every public number with what the app computed.
 
 ## Words
 
