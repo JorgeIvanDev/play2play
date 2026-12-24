@@ -13,9 +13,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
+  rules:
+    name: Rules and database
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     services:
       postgres:
         image: postgres:17
@@ -34,12 +35,24 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      # Switch to "npm ci" once package-lock.json is committed. See docs/SETUP.md.
-      - run: ./scripts/ci-step.sh npm install --no-audit --no-fund
-      - run: ./scripts/ci-step.sh npm run format:check
-      - run: ./scripts/ci-step.sh npm run typecheck
+      # These two need nothing installed.
       - run: ./scripts/ci-step.sh npm test
       - run: ./scripts/ci-step.sh npm run test:db
+      # Switch to "npm ci" once package-lock.json is committed. See docs/SETUP.md.
+      - run: ./scripts/ci-step.sh npm install --no-audit --no-fund
+      - run: ./scripts/ci-step.sh npm run typecheck
+      - run: ./scripts/ci-step.sh npm run format:check
+
+  site:
+    name: Build and click through
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: ./scripts/ci-step.sh npm install --no-audit --no-fund
       - run: ./scripts/ci-step.sh npm run build
       - run: npx playwright install --with-deps chromium
       - run: ./scripts/ci-step.sh npm run test:e2e
