@@ -1,0 +1,36 @@
+{
+  "name": "play2play",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sponsorship infrastructure that turns grown-ups' play into kids' spots on a team.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "next typegen && tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "node --test \"tests/unit/*.test.ts\"",
+    "test:db": "node --test \"tests/db/*.test.ts\"",
+    "test:e2e": "playwright test",
+    "seed:write": "node scripts/write-seed.ts"
+  },
+  "dependencies": {
+    "next": "16.5.2",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "prettier": "3.10.2",
+    "typescript": "6.0.3"
+  }
+}
