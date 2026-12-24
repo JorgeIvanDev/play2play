@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Thimblewick Games (a made-up site)</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        font:
+          17px/1.5 Georgia,
+          serif;
+        color: #2b1c46;
+        background: #f5efff;
+      }
+      .ribbon {
+        background: #2b1c46;
+        color: #fff;
+        padding: 10px 20px;
+        font:
+          15px/1.4 system-ui,
+          sans-serif;
+      }
+      .ribbon a {
+        color: #fff;
+      }
+      .wrap {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 28px 20px 56px;
+      }
+      h1 {
+        font-size: 32px;
+        line-height: 1.15;
+      }
+      h2 {
+        font-size: 20px;
+        margin: 0 0 12px;
+      }
+      .intro {
+        margin-top: 6px;
+        max-width: 34em;
+      }
+      .grid {
+        display: grid;
+        gap: 32px;
+        margin-top: 28px;
+      }
+      .games {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        list-style: none;
+        padding: 0;
+      }
+      .games li {
+        border-radius: 10px;
+        padding: 64px 14px 14px;
+        color: #fff;
+        font-weight: bold;
+      }
+      .games li:nth-child(1) {
+        background: #7b3fd1;
+      }
+      .games li:nth-child(2) {
+        background: #1f7a8c;
+      }
+      .games li:nth-child(3) {
+        background: #b0417a;
+      }
+      .games li:nth-child(4) {
+        background: #3d5a1f;
+      }
+      aside h2 {
+        margin-top: 4px;
+      }
+      @media (min-width: 860px) {
+        .grid {
+          grid-template-columns: 1fr 340px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <p class="ribbon">
+      This game site is made up. It shows the PLAY2PLAY widget on somebody else’s page.
+      <a href="/widget">Back to the widget</a>
+    </p>
+    <div class="wrap">
+      <h1>Thimblewick Games</h1>
+      <p class="intro">Small, strange puzzles for grown-ups with ten minutes to spare.</p>
+      <div class="grid">
+        <section>
+          <h2>New this week</h2>
+          <ul class="games">
+            <li>Button Garden</li>
+            <li>The Lost Sock</li>
+            <li>Teacup Regatta</li>
+            <li>Moss Atlas</li>
+          </ul>
+        </section>
+        <aside>
+          <h2>Out of the game</h2>
+
+          <!-- The two lines a sponsor pastes: -->
+          <div data-play2play="thimblewick" data-accent="#7b3fd1"></div>
+          <script async src="/embed.js"></script>
+        </aside>
+      </div>
+    </div>
+  </body>
+</html>
