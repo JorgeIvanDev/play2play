@@ -19,6 +19,29 @@ export function publicCount(count: number): PublicCount {
   return { count, label: count.toLocaleString('en-US') };
 }
 
+export interface PublicTotal {
+  /** The part we can state. Lower than the real total when some counts are withheld. */
+  atLeast: number;
+  isExact: boolean;
+  label: string;
+}
+
+/**
+ * Adds up counts without giving away the withheld ones. An exact total next to a list with one
+ * hidden number would let anyone find that number by subtracting.
+ */
+export function publicTotal(counts: number[]): PublicTotal {
+  const shown = counts.map((count) => publicCount(count).count);
+  const atLeast = shown.reduce<number>((sum, count) => sum + (count ?? 0), 0);
+  const withheld = shown.filter((count) => count === null).length;
+  if (withheld === 0) return { atLeast, isExact: true, label: atLeast.toLocaleString('en-US') };
+  const label =
+    atLeast > 0
+      ? `At least ${atLeast.toLocaleString('en-US')}`
+      : `Fewer than ${withheld * SMALLEST_PUBLIC_COUNT}`;
+  return { atLeast, isExact: false, label };
+}
+
 /** Club names and cities are the only free text in the product. Returns what to fix, or null. */
 export function problemWithName(text: string, what: 'club name' | 'city'): string | null {
   const value = text.trim();

@@ -12,6 +12,7 @@ const summary = widgetSummary(createDemoState(), 'thimblewick')!;
 const withSpots = (verified: number, awaiting: number): WidgetSummary => ({
   ...summary,
   verifiedSpots: verified,
+  verifiedSpotsExact: true,
   verifiedSpotsLabel: String(verified),
   awaitingSpots: awaiting,
 });
@@ -49,7 +50,12 @@ test('the headline says how far a gift has really got', () => {
     '$5,000 set aside for kids’ sports',
   );
   assert.equal(
-    lead({ ...withSpots(0, 9), verifiedSpots: null, verifiedSpotsLabel: 'Fewer than 5' }),
+    lead({
+      ...withSpots(0, 9),
+      verifiedSpots: 0,
+      verifiedSpotsExact: false,
+      verifiedSpotsLabel: 'Fewer than 5',
+    }),
     'Fewer than 5 kids’ spots filled and checked',
   );
 });
@@ -83,7 +89,13 @@ test('the picture never claims more spots than were checked', () => {
 });
 
 test('a small count stays hidden in the picture as well as the text', () => {
-  const hidden = { ...summary, verifiedSpots: null, verifiedSpotsLabel: 'Fewer than 5', awaitingSpots: 10 };
+  const hidden = {
+    ...summary,
+    verifiedSpots: 0,
+    verifiedSpotsExact: false,
+    verifiedSpotsLabel: 'Fewer than 5',
+    awaitingSpots: 10,
+  };
   const html = renderWidget(hidden, DEFAULT_STYLE, live);
   assert.match(html, /Fewer than 5/);
   assert.doesNotMatch(html.replace(/<style>.*?<\/style>|<script>.*?<\/script>/gs, ''), /class="v"/);

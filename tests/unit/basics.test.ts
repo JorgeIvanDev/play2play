@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import { openSeasons, seasonLabel } from '../../src/domain/catalog.ts';
 import { formatMoney, parseDollars } from '../../src/domain/money.ts';
-import { problemWithName, publicCount } from '../../src/domain/privacy.ts';
+import { problemWithName, publicCount, publicTotal } from '../../src/domain/privacy.ts';
 import { sha256Hex } from '../../src/domain/sha256.ts';
 
 test('SHA-256 matches Node’s, including block edges and non-English text', () => {
@@ -59,4 +59,19 @@ test('public counts under five are withheld', () => {
   for (const n of [1, 2, 3, 4]) assert.deepEqual(publicCount(n), { count: null, label: 'Fewer than 5' });
   assert.deepEqual(publicCount(5), { count: 5, label: '5' });
   assert.deepEqual(publicCount(1240), { count: 1240, label: '1,240' });
+});
+
+test('a withheld count can’t be found by subtracting from the total', () => {
+  assert.deepEqual(publicTotal([38, 45]), { atLeast: 83, isExact: true, label: '83' });
+  assert.deepEqual(publicTotal([]), { atLeast: 0, isExact: true, label: '0' });
+  assert.deepEqual(publicTotal([0, 0]), { atLeast: 0, isExact: true, label: '0' });
+  assert.deepEqual(publicTotal([1240, 3]), { atLeast: 1240, isExact: false, label: 'At least 1,240' });
+  assert.deepEqual(publicTotal([3]), { atLeast: 0, isExact: false, label: 'Fewer than 5' });
+  assert.deepEqual(publicTotal([4, 4]), { atLeast: 0, isExact: false, label: 'Fewer than 10' });
+
+  // Every hidden value from 1 to 4 has to look exactly the same from outside.
+  for (const others of [[], [38], [38, 45, 0]]) {
+    const views = [1, 2, 3, 4].map((hidden) => JSON.stringify(publicTotal([...others, hidden])));
+    assert.equal(new Set(views).size, 1);
+  }
 });

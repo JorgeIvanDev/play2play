@@ -6,7 +6,7 @@ import { SPORT_IDS, openSeasons } from '../../src/domain/catalog.ts';
 import { TABLES, changesBetween, toRow } from '../../src/domain/changes.ts';
 import { execute, type Command } from '../../src/domain/commands.ts';
 import { openNeeds, widgetSummary } from '../../src/domain/impact.ts';
-import { publicCount } from '../../src/domain/privacy.ts';
+import { publicCount, publicTotal } from '../../src/domain/privacy.ts';
 import { ADMINS, createDemoState } from '../../src/domain/seed.ts';
 import { emptyState, type Actor, type State } from '../../src/domain/types.ts';
 
@@ -125,6 +125,18 @@ test('the database hides small counts exactly as the app does', () => {
       `select jsonb_build_object('count', private.public_count(${n}), 'label', private.public_count_label(${n}));`,
     );
     assert.deepEqual(JSON.parse(found), publicCount(n));
+  }
+});
+
+test('the database hides totals exactly as the app does', () => {
+  for (const counts of [[], [0], [3], [4, 4], [38, 3], [38, 45], [1240, 2, 1]]) {
+    const found = sql(main, `select private.public_total('{${counts.join(',')}}'::bigint[]);`);
+    const { atLeast, isExact, label } = publicTotal(counts);
+    assert.deepEqual(JSON.parse(found), {
+      verifiedSpots: atLeast,
+      verifiedSpotsExact: isExact,
+      verifiedSpotsLabel: label,
+    });
   }
 });
 

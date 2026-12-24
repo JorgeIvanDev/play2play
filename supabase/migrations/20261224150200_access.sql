@@ -53,6 +53,28 @@ language sql immutable set search_path = '' as $$
   select case when count between 1 and 4 then 'Fewer than 5' else to_char(count, 'FM999,999,999,990') end
 $$;
 
+-- Adds up counts without giving away the withheld ones. An exact total next to a list with one
+-- hidden number would let anyone find it by subtracting. Same as publicTotal() in the app.
+create function private.public_total(counts bigint[]) returns jsonb
+language sql immutable set search_path = '' as $$
+  with parts as (
+    select
+      coalesce(sum(private.public_count(count)), 0) as at_least,
+      count(*) filter (where private.public_count(count) is null) as withheld
+    from unnest(counts) as part (count)
+  )
+  select jsonb_build_object(
+    'verifiedSpots', at_least,
+    'verifiedSpotsExact', withheld = 0,
+    'verifiedSpotsLabel', case
+      when withheld = 0 then to_char(at_least, 'FM999,999,999,990')
+      when at_least > 0 then 'At least ' || to_char(at_least, 'FM999,999,999,990')
+      else 'Fewer than ' || withheld * 5
+    end
+  )
+  from parts
+$$;
+
 -- Everything a widget shows, and nothing else. No club names, towns or people.
 -- Same result as widgetSummary() in src/domain/impact.ts. The tests compare them.
 create function public.widget_summary(widget_key text) returns jsonb
@@ -81,7 +103,7 @@ language sql stable security definer set search_path = '' as $$
   totals as (
     select
       coalesce(sum(amount_cents) filter (where stage in ('paid', 'verified')), 0) as paid_cents,
-      coalesce(sum(verified_spots), 0)::bigint as verified_spots,
+      private.public_total(coalesce(array_agg(verified_spots::bigint), '{}')) as verified,
       coalesce(sum(spots) filter (where stage = 'paid'), 0) as awaiting_spots
     from funded
   )
@@ -93,8 +115,6 @@ language sql stable security definer set search_path = '' as $$
     'committedCents', coalesce(
       (select sum(amount_cents) from public.commitments where sponsor_id = sponsor.id), 0),
     'paidCents', totals.paid_cents,
-    'verifiedSpots', private.public_count(totals.verified_spots),
-    'verifiedSpotsLabel', private.public_count_label(totals.verified_spots),
     'awaitingSpots', totals.awaiting_spots,
     'programs', coalesce((
       select jsonb_agg(jsonb_build_object(
@@ -106,7 +126,7 @@ language sql stable security definer set search_path = '' as $$
     'updatedAt', (
       select to_char(at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
       from public.audit_log order by seq desc limit 1)
-  )
+  ) || totals.verified
   from sponsor, totals
 $$;
 

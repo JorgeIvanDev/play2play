@@ -1,7 +1,7 @@
 import type { SeasonId, SportId, StateCode } from './catalog.ts';
 import { byTime, fundedSpots } from './matching.ts';
 import type { Cents } from './money.ts';
-import { publicCount } from './privacy.ts';
+import { publicCount, publicTotal } from './privacy.ts';
 import type { FundingRequest, Organization, State } from './types.ts';
 
 /**
@@ -78,8 +78,10 @@ export interface WidgetSummary {
   simulated: true;
   committedCents: Cents;
   paidCents: Cents;
-  /** Spots checked after the season. Null when it is between 1 and 4. */
-  verifiedSpots: number | null;
+  /** Spots checked after the season. Leaves out any program whose own count is withheld. */
+  verifiedSpots: number;
+  /** False when `verifiedSpots` leaves something out. The label says "At least" or "Fewer than". */
+  verifiedSpotsExact: boolean;
   verifiedSpotsLabel: string;
   /** Spots paid for, with the season still running or the count still to be checked. */
   awaitingSpots: number;
@@ -89,6 +91,7 @@ export interface WidgetSummary {
     season: SeasonId;
     stage: Stage;
     spots: number;
+    /** Null when it is between 1 and 4. */
     verifiedSpots: number | null;
     verifiedSpotsLabel: string;
   }[];
@@ -99,7 +102,7 @@ export function widgetSummary(state: State, key: string): WidgetSummary | null {
   const sponsor = state.sponsors.find((s) => s.key === key);
   if (!sponsor) return null;
   const impact = sponsorImpact(state, sponsor.id);
-  const verified = publicCount(impact.spots.verified);
+  const verified = publicTotal(impact.programs.map((program) => program.verifiedSpots));
   return {
     version: 1,
     key: sponsor.key,
@@ -107,7 +110,8 @@ export function widgetSummary(state: State, key: string): WidgetSummary | null {
     simulated: true,
     committedCents: impact.committedCents,
     paidCents: impact.money.paid + impact.money.verified,
-    verifiedSpots: verified.count,
+    verifiedSpots: verified.atLeast,
+    verifiedSpotsExact: verified.isExact,
     verifiedSpotsLabel: verified.label,
     awaitingSpots: impact.spots.paid,
     programs: impact.programs.map((program) => {

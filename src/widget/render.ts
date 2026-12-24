@@ -26,7 +26,7 @@ export interface WidgetText {
 
 /** Leads with the furthest a gift has really got. A new sponsor has something true to show too. */
 function headline(summary: WidgetSummary): [figure: string, text: string] {
-  if (summary.verifiedSpots !== 0) {
+  if (summary.verifiedSpots > 0 || !summary.verifiedSpotsExact) {
     return [summary.verifiedSpotsLabel, 'kids’ spots filled and checked'];
   }
   if (summary.awaitingSpots > 0) {
@@ -39,7 +39,7 @@ function headline(summary: WidgetSummary): [figure: string, text: string] {
 }
 
 export function widgetText(summary: WidgetSummary): WidgetText {
-  const picture = spotCells(summary.verifiedSpots ?? 0, summary.awaitingSpots);
+  const picture = spotCells(summary.verifiedSpots, summary.awaitingSpots);
   const waiting = summary.awaitingSpots.toLocaleString('en-US');
   const [figure, headlineText] = headline(summary);
   return {

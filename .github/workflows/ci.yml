@@ -40,8 +40,10 @@ jobs:
       - run: ./scripts/ci-step.sh npm run test:db
       # Switch to "npm ci" once package-lock.json is committed. See docs/SETUP.md.
       - run: ./scripts/ci-step.sh npm install --no-audit --no-fund
-      - run: ./scripts/ci-step.sh npm run typecheck
       - run: ./scripts/ci-step.sh npm run format:check
+      - run: ./scripts/ci-step.sh npm run typecheck
+      # Next.js edits tsconfig.json when it wants different settings. Catch that here.
+      - run: ./scripts/ci-step.sh git diff --exit-code
 
   site:
     name: Build and click through
